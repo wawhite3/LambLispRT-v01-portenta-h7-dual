@@ -1,0 +1,56 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-14
+ * The M4 Lisp of portenta-h7-dual (replaces the M4 board overlay; DTC_OVERLAY_FILE).
+ * - RAM is D2 SRAM1+2 (256 KB); cells and payloads are the upper 4 MB of SDRAM, which the M7
+ *   brings up and has already swapped to 0x60000000.  The FMC is the M7's, so it is not enabled here.
+ * - No console device: the console is the link to the M7 (src/ll_zephyr_link.h).
+ * - Every peripheral the M7 owns is disabled: FMC, QSPI (and so littlefs), Ethernet, USART1.  The RNG is
+ *   shared: each read is an independent random word, so both processors may use it.
+ */
+#include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+
+/ {
+	chosen {
+		zephyr,sram = &ll_m4_ram;
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+	};
+	ll_m4_ram: memory@30000000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x30000000 DT_SIZE_K(256)>;
+		zephyr,memory-region = "LL_M4_RAM";
+	};
+	sdram1: sdram@60400000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		device_type = "memory";
+		reg = <0x60400000 DT_SIZE_M(4)>;
+		zephyr,memory-region = "SDRAM1";
+		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM)>;
+	};
+};
+
+&sram1 {
+	compatible = "mmio-sram";
+	/delete-property/ zephyr,memory-region;
+};
+&sram2 {
+	compatible = "mmio-sram";
+	/delete-property/ zephyr,memory-region;
+};
+&fmc {
+	status = "disabled";
+};
+&quadspi {
+	status = "disabled";
+};
+&qspi_flash {
+	status = "disabled";   /* else its driver is built anyway, and its init takes the M7's QSPI */
+};
+&mac {
+	status = "disabled";
+};
+&mdio {
+	status = "disabled";
+};
+&usart1 {
+	status = "disabled";
+};

@@ -1,0 +1,16 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-14
+ * The M7 Lisp of portenta-h7-dual: as zephyr/sdram.overlay, but only the lower 4 MB of SDRAM
+ * (the upper 4 MB are the M4 Lisp's), and a second USB serial port that relays the M4's console.
+ */
+&fmc {
+	st,mem-swap = "sdram-sram";
+};
+&sdram1 {
+	reg = <0x60000000 DT_SIZE_M(4)>;
+};
+&zephyr_udc0 {
+	num-bidir-endpoints = <9>;   /* the board file says 4; the OTG_HS has 9, and two CDC ports need 5 */
+	ll_link_cdc: ll_link_cdc {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
